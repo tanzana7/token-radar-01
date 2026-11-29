@@ -81,12 +81,12 @@
   var L2 = ['base', 'arbitrum', 'optimism', 'polygon', 'zksync', 'linea', 'scroll', 'blast', 'mantle', 'mode', 'unichain', 'world chain', 'ink', 'abstract', 'soneium', 'taiko'];
   function gasFor(chain) {
     var c = chain.toLowerCase();
-    if (c === 'ethereum') return 'about $0.03-15 of gas per transaction (quiet to busy)';
-    if (c === 'solana') return 'about $0.001-0.02 of gas per transaction';
-    if (c === 'hyperliquid l1') return 'about $0.01-0.10 of gas per transaction';
-    if (L2.indexOf(c) >= 0) return 'about $0.01-0.30 of gas per transaction';
-    if (['monad', 'plasma', 'katana', 'berachain', 'story', 'sei', 'sui', 'aptos', 'movement', 'megaeth'].indexOf(c) >= 0) return 'about $0.01-0.50 of gas per transaction (estimate: a newer chain, varies)';
-    return 'about $0.01-0.50 of gas per transaction';
+    if (c === 'ethereum') return '$0.03-15 gas per transaction (quiet to busy)';
+    if (c === 'solana') return '$0.001-0.02 gas per transaction';
+    if (c === 'hyperliquid l1') return '$0.01-0.10 gas per transaction';
+    if (L2.indexOf(c) >= 0) return '$0.01-0.30 gas per transaction';
+    if (['monad', 'plasma', 'katana', 'berachain', 'story', 'sei', 'sui', 'aptos', 'movement', 'megaeth'].indexOf(c) >= 0) return '$0.01-0.50 gas per transaction (estimate: a newer chain, varies)';
+    return '$0.01-0.50 gas per transaction';
   }
   function gasRange(chain) {
     var c = chain.toLowerCase();
@@ -127,16 +127,16 @@
   function gasTotalText(plan) {
     if (plan.legs.length === 1) {
       var l = plan.legs[0];
-      return 'Gas total (est.): about $' + fmtGas(l.lo) + '-$' + fmtGas(l.hi) + ' across ' + l.txs + ' transactions on ' + l.chain;
+      return 'Gas total (est.): $' + fmtGas(l.lo) + '-$' + fmtGas(l.hi) + ', ' + l.txs + ' transactions on ' + l.chain;
     }
     var parts = plan.legs.map(function (l) { return l.chain + ' $' + fmtGas(l.lo) + '-$' + fmtGas(l.hi) + ' (' + l.txs + ' tx)'; }).join(' + ');
-    return 'Gas total (est.): about $' + fmtGas(plan.totalLo) + '-$' + fmtGas(plan.totalHi) + ' — ' + parts;
+    return 'Gas total (est.): $' + fmtGas(plan.totalLo) + '-$' + fmtGas(plan.totalHi) + ' — ' + parts;
   }
   function weeklyGasText(p) {
     var c0 = chainOf(p);
     if (!p.chains || p.chains.length < 2) return gasFor(c0).replace('per transaction', 'a week');
     var r0 = gasRange(c0), r1 = gasRange(p.chains[1]);
-    return 'about $' + fmtGas(r0[0]) + '-$' + fmtGas(r0[1]) + ' a week on ' + c0 + ', about $' + fmtGas(r1[0]) + '-$' + fmtGas(r1[1]) + ' a week on ' + p.chains[1] + ' in alternate weeks (est.)';
+    return '$' + fmtGas(r0[0]) + '-$' + fmtGas(r0[1]) + ' a week on ' + c0 + ', $' + fmtGas(r1[0]) + '-$' + fmtGas(r1[1]) + ' a week on ' + p.chains[1] + ' in alternate weeks (est.)';
   }
   // Active minutes: setup + weekly checks + log.
   function activeMinutesFor(setup, hold) {
@@ -146,21 +146,20 @@
     if (minutes < 60) return minutes + 'm';
     return Math.floor(minutes / 60) + 'h ' + (minutes % 60) + 'm';
   }
-  // Step 2 varies: second chain, split, top-up, repeat.
   function actionVariant(p, capital, chain, age) {
     if (p.chains && p.chains.length >= 5) {
-      return 'Then repeat the same deposit once on ' + p.chains[1] + ', so the position exists on two chains and the activity is not tied to one of them.';
+      return 'Then repeat the same deposit once on ' + p.chains[1] + ', so the position exists on two chains, not tied to one of them.';
     }
     if (age !== null && age !== undefined && age < 180) {
-      return 'Deposit half the capital now and the other half after two weeks, so the activity spans two windows instead of one day.';
+      return 'Deposit half now and the other half after two weeks, so the activity spans two windows, not one day.';
     }
     if (p.tvl_usd >= 1e9) {
       return 'Split the deposit across two vaults or pools inside ' + p.name + ', so no single position holds it all.';
     }
     if (age !== null && age !== undefined && age >= 365) {
-      return 'After 30 days, add a second deposit of $' + capital + " only if the protocol's own page shows the first position is still active.";
+      return 'After 30 days, add a second deposit of $' + capital + " only if the protocol's page shows the first position is still active.";
     }
-    return 'Do the same action once more on a different day in the same week, so the activity is not a single transaction.';
+    return 'Do the same action once more on a different day that week, so the activity is not a single transaction.';
   }
   function setupMinutesFor(category) {
     var c = (category || '').toLowerCase();
@@ -171,25 +170,25 @@
   function actionFor(p, capital, chain) {
     var c = (p.category || '').toLowerCase();
     var name = p.name;
-    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and check where the curator allocates it and what fee it takes.';
-    if (c.indexOf('yield aggregator') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and check the strategies it routes to and the fee it takes.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and check the curator\'s allocation and fee.';
+    if (c.indexOf('yield aggregator') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and check its strategies and fee.';
     if (c === 'chain') return 'Bridge $' + capital + " of the chain's native asset to " + chain + ', keep extra gas aside, and use its main app once.';
     if (c.indexOf('basis') >= 0) return 'Deposit $' + capital + ' of USDC as margin on ' + name + ', open one small hedge, use no leverage, and check the liquidation price first.';
-    if (c.indexOf('rwa') >= 0) return 'Mint $' + capital + " of the protocol's yield-bearing asset on " + chain + ', check its minimum amount first, and confirm how the yield is paid.';
-    if (c.indexOf('liquidity manager') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Provide $' + capital + ' of liquidity through ' + name + ' on ' + chain + ' and read its range and fee notes first.';
-    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ', borrow a small amount once and repay it, and check the health factor before you leave it.';
-    if (c.indexOf('dex') >= 0) return 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and read the fee and impermanent-loss notes first.';
+    if (c.indexOf('rwa') >= 0) return 'Mint $' + capital + " of the protocol's yield-bearing asset on " + chain + ', check its minimum first, and confirm how the yield is paid.';
+    if (c.indexOf('liquidity manager') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Provide $' + capital + ' of liquidity through ' + name + ' on ' + chain + ' and read its range and fee notes.';
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ', borrow and repay a small amount once, and check the health factor before leaving.';
+    if (c.indexOf('dex') >= 0) return 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and read the fee and impermanent-loss notes.';
     if (c.indexOf('yield') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' yield vault on ' + chain + ' and check its strategy and fee.';
     if (c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) return 'Stake $' + capital + " of the chain's staking asset through " + name + ' and keep the receipt token.';
     if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'Deposit $' + capital + ' of USDC as margin on ' + name + ', open one small hedge, use no leverage, and check the liquidation price first.';
     if (c.indexOf('prediction') >= 0) return 'Fund $' + capital + ' on ' + name + ' and place one market position.';
-    if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and check the cover period and the claim terms.';
+    if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and check the period and claim terms.';
     if (c.indexOf('cedefi') >= 0) return 'Open the CeFi-linked account ' + name + ' describes, then deposit and withdraw a small amount once to test it.';
     if (c.indexOf('payment') >= 0) return 'Send a small payment of $' + capital + ' through ' + name + ' on ' + chain + ' and confirm the recipient got it.';
     if (c.indexOf('governance') >= 0) return 'Take part in ' + name + "'s governance on " + chain + ' and cast one vote.';
-    if (c.indexOf('stable') >= 0) return 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + ' and check the peg first.';
-    if (c.indexOf('farm') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' farm pool on ' + chain + ' and check the reward terms first.';
-    if (c.indexOf('bridge') >= 0) return 'Bridge $' + capital + ' of USDC to ' + chain + ' through ' + name + ' and use the bridged funds in its app once.';
+    if (c.indexOf('stable') >= 0) return 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + ' and check the peg.';
+    if (c.indexOf('farm') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' farm pool on ' + chain + ' and check the reward terms.';
+    if (c.indexOf('bridge') >= 0) return 'Bridge $' + capital + ' of USDC to ' + chain + ' through ' + name + ' and use them in its app once.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
   function stepText(step) {
@@ -198,35 +197,34 @@
     if (s.length < 20) s = s + " Hold the position and check the protocol's own page.";
     return s;
   }
-  // Weekly action, by category and chains.
   function weeklyActionFor(p, chain) {
     var c = (p.category || '').toLowerCase();
     var second = (p.chains && p.chains.length >= 2)
       ? ' Alternate the weekly action between ' + chain + ' and ' + p.chains[1] + ', so both chains show activity.'
       : '';
     if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0 || c.indexOf('uncollateralized') >= 0) {
-      return 'Each week, check the health factor and the borrow rate; repay a small slice of the borrow and re-supply it, so the position stays active without raising the loan.' + second;
+      return 'Each week, check the health factor and the borrow rate; repay and re-supply a small slice, so the position stays active without raising the loan.' + second;
     }
     if (c.indexOf('index') >= 0) {
-      return "Each week, check the index's composition; rebalance only what the protocol itself rebalanced." + second;
+      return "Each week, check the index's composition; rebalance only what it rebalanced." + second;
     }
     if (c.indexOf('dex') >= 0 || c.indexOf('liquidity manager') >= 0 || c.indexOf('leveraged farm') >= 0) {
-      return "Each week, check the pool's range and the fees earned; collect the fees once and re-add them to the same pool if the range still holds." + second;
+      return "Each week, check the pool's range and the fees earned; collect the fees once and re-add them if the range still holds." + second;
     }
     if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('farm') >= 0) {
-      return 'Each week, check the vault\'s strategy and fee; compound only what the vault itself shows as claimable, and leave the principal in place.' + second;
+      return 'Each week, check the vault\'s strategy and fee; compound only what the vault shows as claimable, and leave the principal in place.' + second;
     }
     if (c.indexOf('rwa') >= 0) {
-      return 'Each week, check the yield payout and the asset\'s backing note; leave the payout in the position unless the protocol\'s own page says to claim it.' + second;
+      return 'Each week, check the yield payout and the asset\'s backing note; leave the payout in the position unless the protocol\'s page says to claim it.' + second;
     }
     if (c === 'chain') {
       return 'Each week, use the chain\'s main app once — a swap, a vote or a small transfer — and keep enough of the native asset aside for gas.' + second;
     }
     if (c.indexOf('basis') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) {
-      return 'Each week, check the hedge\'s liquidation price and funding; close and reopen the small hedge only if the price moved close to it.' + second;
+      return 'Each week, check the hedge\'s liquidation price and funding; close and reopen it only if the price moved close to it.' + second;
     }
     if (c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) {
-      return 'Each week, check the staking receipt\'s value and the validator set; restake only the rewards the protocol shows as claimable.' + second;
+      return 'Each week, check the staking receipt\'s value and the validator set; restake only claimable rewards.' + second;
     }
     if (c.indexOf('governance') >= 0) {
       return 'Each week, read the active proposals and vote on one; a vote counts as the week\'s qualifying action.' + second;
@@ -238,36 +236,35 @@
       return 'Each week, check the peg and the redemption terms first; mint or redeem a small amount only if the peg moved off its band.' + second;
     }
     if (c.indexOf('prediction') >= 0) {
-      return 'Each week, place one small market position and settle the previous week\'s one before opening the next.' + second;
+      return 'Each week, place one small market position and settle last week\'s before opening the next.' + second;
     }
     if (c.indexOf('insurance') >= 0) {
-      return 'Each week, check the cover\'s expiry and claim terms; add cover only when the current period is about to end.' + second;
+      return 'Each week, check the cover\'s expiry and claim terms; add cover only when it is about to end.' + second;
     }
     if (c.indexOf('bridge') >= 0) {
       return 'Each week, bridge a small amount of USDC to ' + chain + ' through ' + p.name + ' and use it in its app once.' + second;
     }
     if (c.indexOf('cedefi') >= 0) {
-      return 'Each week, check the CeFi-linked account\'s balance and withdraw a small amount once to confirm it still moves.' + second;
+      return 'Each week, check the CeFi-linked account\'s balance and withdraw a small amount once to confirm it moves.' + second;
     }
-    return 'Each week, make one qualifying action the protocol itself counts — a deposit, a borrow, a swap or a vote — and vary which one it is from week to week.' + second;
+    return 'Each week, make one qualifying action the protocol counts — a deposit, a borrow, a swap or a vote — and vary it week to week.' + second;
   }
-  // Hold check, by category.
   function holdCheckFor(p) {
     var c = (p.category || '').toLowerCase();
     if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0 || c.indexOf('uncollateralized') >= 0) {
-      return 'If the health factor falls below the level the protocol\'s own page calls safe, repay part of the borrow before the hold ends; otherwise leave the position alone.';
+      return 'If the health factor falls below the level the protocol\'s page calls safe, repay part of the borrow before the hold ends; otherwise leave it alone.';
     }
     if (c.indexOf('index') >= 0) {
-      return 'If the index\'s composition changes, follow the protocol\'s own rebalance instead of holding the old mix.';
+      return 'If the index\'s composition changes, follow its rebalance instead of holding the old mix.';
     }
     if (c.indexOf('dex') >= 0 || c.indexOf('liquidity manager') >= 0 || c.indexOf('leveraged farm') >= 0) {
       return 'If the price leaves the pool\'s range, withdraw and re-enter at the new range instead of holding a dead position.';
     }
     if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('farm') >= 0) {
-      return 'If the curator changes the allocation or raises the fee, compare the new terms with the first month\'s before deciding to stay.';
+      return 'If the curator changes the allocation or raises the fee, compare the new terms with the first month\'s before deciding.';
     }
     if (c.indexOf('rwa') >= 0) {
-      return 'If a yield payout is missed or the backing note changes, pause and re-read the protocol\'s own terms before extending the hold.';
+      return 'If a yield payout is missed or the backing note changes, pause and re-read its terms before extending the hold.';
     }
     if (c === 'chain') {
       return 'If the chain\'s gas spikes for a whole week, skip that week\'s action rather than paying the spike; the hold still counts.';
@@ -276,12 +273,11 @@
       return 'If the hedge\'s liquidation price comes within 10% of the market price, close the hedge and wait; do not add margin to chase it.';
     }
     if (c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) {
-      return 'If the validator set changes or the receipt token slips, unstake the receipt and re-stake through a different validator the protocol lists.';
+      return 'If the validator set changes or the receipt token slips, unstake the receipt and re-stake through a different validator it lists.';
     }
-    return 'If the protocol\'s TVL falls by more than a third during the hold, re-read its own page before adding anything more.';
+    return 'If the protocol\'s TVL falls by more than a third during the hold, re-read its page before adding more.';
   }
-  // Points page and re-check cadence.
-  function pointsNoteFor(p, age) {
+  function pointsNoteFor(p, age, chain, tvl) {
     var c = (p.category || '').toLowerCase();
     var surface = 'the rewards section of the protocol\'s own app';
     if (c.indexOf('governance') >= 0) surface = 'the governance forum and the rewards page';
@@ -293,25 +289,24 @@
       : (age !== null && age !== undefined && age >= 365)
         ? 'Check once, then again only if the protocol announces a change.'
         : 'Check once during the hold and once before it ends.';
-    return 'For a ' + (p.category || 'pre-token') + ' protocol, look first at ' + surface + '. ' + cadence;
+    return 'For a ' + (p.category || 'pre-token') + ' protocol with $' + tvl + ' TVL on ' + chain + ', look first at ' + surface + '. ' + cadence + ((age !== null && age !== undefined) ? ' No token in ' + age + ' days.' : '');
   }
-  // Log contents, by position type.
   function logNoteFor(p, chain) {
     var c = (p.category || '').toLowerCase();
     if (p.chains && p.chains.length >= 2) {
-      return 'Log each chain separately, with the wallet, the dates and every transaction hash per chain, so a position on ' + p.chains[1] + ' can be unwound without touching ' + chain + '.';
+      return 'Log each chain separately, with the wallet, dates and every transaction hash per chain, so a position on ' + p.chains[1] + ' can be unwound without touching ' + chain + '.';
     }
     if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0 || c.indexOf('uncollateralized') >= 0) {
       return 'Log the health factor at entry and each week, with every transaction hash, so a borrow can be repaid before it is liquidated.';
     }
     if (c.indexOf('index') >= 0) {
-      return 'Log the index\'s composition at entry and each week, with every transaction hash.';
+      return 'Log the composition at entry and each week, with every transaction hash.';
     }
     if (c.indexOf('dex') >= 0 || c.indexOf('liquidity manager') >= 0 || c.indexOf('leveraged farm') >= 0) {
       return 'Log the pool, the range and the fees collected each week, with every transaction hash.';
     }
     if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('farm') >= 0) {
-      return 'Log the vault, the allocation at entry and every transaction hash, so a withdrawal follows the log instead of memory.';
+      return 'Log the vault, the allocation at entry and every transaction hash, so a withdrawal follows the log, not memory.';
     }
     if (c.indexOf('basis') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) {
       return 'Log the entry price, the liquidation price and every transaction hash, so the hedge can be closed at the logged price.';
@@ -319,7 +314,7 @@
     if (c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) {
       return 'Log the receipt token, the validator and every transaction hash.';
     }
-    return 'Note the exit order in the same log — withdraw first, then close the wallet\'s approvals — so unwinding follows the log instead of memory.';
+    return 'Note the exit order in the same log — withdraw first, then close its approvals — so unwinding follows the log, not memory.';
   }
   function farmSteps(p) {
     var chain = chainOf(p);
@@ -329,13 +324,14 @@
     var setup = setupMinutesFor(p.category);
     var plan = gasPlanFor(p, hold);
     var active = activeMinutesFor(setup, hold);
+    var tvl = Math.round(p.tvl_usd).toLocaleString('en-US');
     return [
-      { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline. Keep at least 0.005 ETH in the wallet: Starknet required at least 0.005 ETH to qualify, and Arbitrum stripped points from wallets under 0.005 ETH that had touched at most one contract. Farm with this one wallet only: LayerZero flagged 803,093 addresses as sybil in 2024.', cost: gas.replace('per transaction', 'for the first transaction on ' + chain), time: '5 minutes' },
-      { text: actionFor(p, capital, chain) + ' ' + actionVariant(p, capital, chain, p.age_days), cost: '$' + capital + ' of capital and ' + gas + '. ' + gasTotalText(plan) + '. Minimum viable capital (est.): $' + (capital + Math.ceil(plan.totalHi)) + ' (capital plus gas high end)', time: setup + ' minutes to set up' },
-      { text: weeklyActionFor(p, chain) + ' Spread the work across at least three distinct months: Arbitrum paid more for activity in 2, 6 and 9 distinct months, and Starknet required at least 3 months.', cost: weeklyGasText(p), time: '10 minutes a week' },
-      { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot window. ' + holdCheckFor(p) + ' Leave the deposit in place: zkSync weighted rewards by time-weighted balance, so moving funds in and out counts for less than holding them.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: "Check the protocol's own points or rewards page to see whether it runs a programme; if it does, follow only the link that page publishes, and never pay a fee to claim. Points sometimes never convert: in 2026 StandX cancelled its token and Zeta withdrew its migration, so treat points as a hope, not a promise. " + pointsNoteFor(p, p.age_days), cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
-      { text: 'Write the wallet, the dates and every transaction hash in a farm log so you can repeat the position or unwind it safely. ' + logNoteFor(p, chain) + ' The whole plan takes about ' + fmtDuration(active) + ' of active time across ' + hold + ' days: ' + setup + ' minutes to set up, ' + plan.weeks + ' weekly checks of 10 minutes, 10 minutes to check for a programme, 5 to log.', cost: 'nothing but the log', time: '5 minutes' }
+      { text: 'Use a fresh wallet for farm funds only, and keep its seed phrase offline. Keep at least 0.005 ETH in the wallet: Starknet required that much, and Arbitrum stripped points from wallets under 0.005 ETH with at most one contract touched. Use this one wallet only: LayerZero flagged 803,093 addresses as sybil in 2024. TVL ' + fmtPct(p.change_7d) + ' in the last 7 days. First deposit: $' + capital + ' on ' + chain + '.', cost: gas.replace('per transaction', 'for the first transaction on ' + chain), time: '5 minutes' },
+      { text: actionFor(p, capital, chain) + ' ' + actionVariant(p, capital, chain, p.age_days), cost: '$' + capital + ' of capital and ' + gas + '. ' + gasTotalText(plan) + '. Minimum viable capital (est.): $' + (capital + Math.ceil(plan.totalHi)) + ' (capital + gas high end)', time: setup + ' minutes to set up' },
+      { text: weeklyActionFor(p, chain) + ' Spread the work across at least three distinct months: Arbitrum paid more for activity in 2, 6 and 9 months; Starknet required at least 3. Keep this up for ' + plan.weeks + ' weeks on ' + chain + (p.age_days == null ? '' : ': ' + p.age_days + ' days in, every week still counts') + '.', cost: weeklyGasText(p), time: '10 minutes a week' },
+      { text: 'Hold at least ' + hold + ' days so the activity counts in more than one snapshot. ' + holdCheckFor(p) + ' Stop adding if TVL falls below $' + Math.round(p.tvl_usd / 3).toLocaleString('en-US') + '. Leave it in place: zkSync weighted rewards by time-weighted balance, so moving funds counts less.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
+      { text: "Check the protocol's points or rewards page for a programme; if it runs one, follow only the link that page publishes, never pay a fee to claim. Points may never convert: in 2026 StandX cancelled its token and Zeta withdrew its migration, treat points as a hope, not a promise. " + pointsNoteFor(p, p.age_days, chain, tvl), cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
+      { text: 'Write the wallet, dates, entry TVL ($' + tvl + ') and every transaction hash in a farm log to repeat or unwind it safely. ' + logNoteFor(p, chain) + ' The whole plan takes about ' + fmtDuration(active) + ' active across ' + hold + ' days: ' + setup + ' min setup, ' + plan.weeks + ' weekly 10-min checks, 10 min programme check, 5 to log. ' + plan.totalTxs + ' transactions, gas about $' + fmtGas(plan.totalLo) + '-$' + fmtGas(plan.totalHi) + ' in total.', cost: 'nothing but the log', time: '5 minutes' }
     ].map(stepText);
   }
 
@@ -514,8 +510,7 @@
       },
         el('td', { class: 'num', text: String(r.rank) }),
         el('td', null, el('div', { class: 'name' },
-          el('b', null, r.name, r.watchlist ? el('span', { class: 'watch', text: 'WATCH' }) : null),
-          el('span', { class: 'sub', text: (r.category || 'Other') + ' on ' + (r.chains && r.chains.length ? r.chains.slice(0, 2).join(', ') : 'an unnamed chain') })
+          el('b', null, r.name, r.watchlist ? el('span', { class: 'watch', text: 'WATCH' }) : null)
         )),
         el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
         el('td', { class: 'num ' + growthClass, text: growth }),
@@ -526,7 +521,7 @@
         )),
         el('td', { class: 'num ratio', text: fmtRatio(r) }),
         el('td', { class: 'num', text: (r.launch_odds * 100).toFixed(1) + '%' }),
-        el('td', null, (function () { var vd = verdictFor(r); return el('div', { class: 'name' }, el('b', { class: vd.label === 'FARM' ? 'pos' : vd.label === 'SKIP' ? 'neg' : '', text: vd.label }), el('span', { class: 'sub', text: (vd.perHour >= 0 ? '+' : '') + '$' + vd.perHour.toFixed(1) + '/h' })); })()),
+        el('td', null, (function () { var vd = verdictFor(r); return el('div', { class: 'name' }, el('b', { class: vd.label === 'FARM' ? 'pos' : vd.label === 'SKIP' ? 'neg' : '', text: vd.label })); })()),
         el('td', null, el('span', { class: 'status', text: 'no token' }))
       );
       tbody.appendChild(tr);
