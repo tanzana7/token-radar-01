@@ -558,15 +558,15 @@ function holdDaysFor(age: number | null): number {
  * per-chain series, so their ranges stay marked estimates. */
 function gasFor(chain: string): string {
   const c = chain.toLowerCase();
-  if (c === 'ethereum') return 'about $0.03-15 of gas per transaction (quiet to busy)';
-  if (c === 'solana') return 'about $0.001-0.02 of gas per transaction';
-  if (c === 'hyperliquid l1') return 'about $0.01-0.10 of gas per transaction';
+  if (c === 'ethereum') return '$0.03-15 gas per transaction (quiet to busy)';
+  if (c === 'solana') return '$0.001-0.02 gas per transaction';
+  if (c === 'hyperliquid l1') return '$0.01-0.10 gas per transaction';
   const l2 = ['base', 'arbitrum', 'optimism', 'polygon', 'zksync', 'linea', 'scroll', 'blast', 'mantle', 'mode', 'unichain', 'world chain', 'ink', 'abstract', 'soneium', 'taiko'];
-  if (l2.includes(c)) return 'about $0.01-0.30 of gas per transaction';
+  if (l2.includes(c)) return '$0.01-0.30 gas per transaction';
   if (['monad', 'plasma', 'katana', 'berachain', 'story', 'sei', 'sui', 'aptos', 'movement', 'megaeth'].includes(c)) {
-    return 'about $0.01-0.50 of gas per transaction (estimate: a newer chain, varies)';
+    return '$0.01-0.50 gas per transaction (estimate: a newer chain, varies)';
   }
-  return 'about $0.01-0.50 of gas per transaction';
+  return '$0.01-0.50 gas per transaction';
 }
 
 /** The gas range for one transaction on a chain, in dollars, as [low, high]. See gasFor. */
@@ -646,10 +646,10 @@ export function gasPlanFor(p: SnapshotProtocol, hold: number): GasPlan {
 export function gasTotalText(plan: GasPlan): string {
   if (plan.legs.length === 1) {
     const l = plan.legs[0]!;
-    return `Gas total (est.): about $${fmtGas(l.lo)}-$${fmtGas(l.hi)} across ${l.txs} transactions on ${l.chain}`;
+    return `Gas total (est.): $${fmtGas(l.lo)}-$${fmtGas(l.hi)}, ${l.txs} transactions on ${l.chain}`;
   }
   const parts = plan.legs.map((l) => `${l.chain} $${fmtGas(l.lo)}-$${fmtGas(l.hi)} (${l.txs} tx)`).join(' + ');
-  return `Gas total (est.): about $${fmtGas(plan.totalLo)}-$${fmtGas(plan.totalHi)} — ${parts}`;
+  return `Gas total (est.): $${fmtGas(plan.totalLo)}-$${fmtGas(plan.totalHi)} — ${parts}`;
 }
 
 /** The weekly gas, naming the chain each week lands on. */
@@ -658,7 +658,7 @@ export function weeklyGasText(p: SnapshotProtocol): string {
   if (p.chains.length < 2) return gasFor(c0).replace('per transaction', 'a week');
   const [lo0, hi0] = gasRange(c0);
   const [lo1, hi1] = gasRange(p.chains[1]!);
-  return `about $${fmtGas(lo0)}-$${fmtGas(hi0)} a week on ${c0}, about $${fmtGas(lo1)}-$${fmtGas(hi1)} a week on ${p.chains[1]} in alternate weeks (est.)`;
+  return `$${fmtGas(lo0)}-$${fmtGas(hi0)} a week on ${c0}, $${fmtGas(lo1)}-$${fmtGas(hi1)} a week on ${p.chains[1]} in alternate weeks (est.)`;
 }
 
 /** Active minutes the plan takes: wallet, setup, one 10-minute check a week, the points check and the log. */
@@ -680,18 +680,18 @@ export function fmtDuration(minutes: number): string {
  */
 function actionVariant(p: SnapshotProtocol, capital: number, chain: string, age: number | null): string {
   if (p.chains.length >= 5) {
-    return `Then repeat the same deposit once on ${p.chains[1]}, so the position exists on two chains and the activity is not tied to one of them.`;
+    return `Then repeat the same deposit once on ${p.chains[1]}, so the position exists on two chains, not tied to one of them.`;
   }
   if (age !== null && age < 180) {
-    return `Deposit half the capital now and the other half after two weeks, so the activity spans two windows instead of one day.`;
+    return `Deposit half now and the other half after two weeks, so the activity spans two windows, not one day.`;
   }
   if (p.tvl_usd >= 1_000_000_000) {
     return `Split the deposit across two vaults or pools inside ${p.name}, so no single position holds it all.`;
   }
   if (age !== null && age >= 365) {
-    return `After 30 days, add a second deposit of $${capital} only if the protocol's own page shows the first position is still active.`;
+    return `After 30 days, add a second deposit of $${capital} only if the protocol's page shows the first position is still active.`;
   }
-  return `Do the same action once more on a different day in the same week, so the activity is not a single transaction.`;
+  return `Do the same action once more on a different day that week, so the activity is not a single transaction.`;
 }
 
 /** Minutes to set up, by category. */
@@ -706,25 +706,25 @@ function setupMinutesFor(category: string | null): number {
 function actionFor(p: SnapshotProtocol, capital: number, chain: string): string {
   const c = (p.category ?? '').toLowerCase();
   const name = p.name;
-  if (c.includes('curator') || c.includes('allocator')) return `Deposit $${capital} into a ${name} vault on ${chain} and check where the curator allocates it and what fee it takes.`;
-  if (c.includes('yield aggregator')) return `Deposit $${capital} into a ${name} vault on ${chain} and check the strategies it routes to and the fee it takes.`;
+  if (c.includes('curator') || c.includes('allocator')) return `Deposit $${capital} into a ${name} vault on ${chain} and check the curator's allocation and fee.`;
+  if (c.includes('yield aggregator')) return `Deposit $${capital} into a ${name} vault on ${chain} and check its strategies and fee.`;
   if (c === 'chain') return `Bridge $${capital} of the chain's native asset to ${chain}, keep extra gas aside, and use its main app once.`;
   if (c.includes('basis')) return `Deposit $${capital} of USDC as margin on ${name}, open one small hedge, use no leverage, and check the liquidation price first.`;
-  if (c.includes('rwa')) return `Mint $${capital} of the protocol's yield-bearing asset on ${chain}, check its minimum amount first, and confirm how the yield is paid.`;
-  if (c.includes('liquidity manager') || c.includes('leveraged farm')) return `Provide $${capital} of liquidity through ${name} on ${chain} and read its range and fee notes first.`;
-  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Supply $${capital} of USDC to ${name} on ${chain}, borrow a small amount once and repay it, and check the health factor before you leave it.`;
-  if (c.includes('dex')) return `Provide $${capital} of liquidity to ${name}'s main pool on ${chain} and read the fee and impermanent-loss notes first.`;
+  if (c.includes('rwa')) return `Mint $${capital} of the protocol's yield-bearing asset on ${chain}, check its minimum first, and confirm how the yield is paid.`;
+  if (c.includes('liquidity manager') || c.includes('leveraged farm')) return `Provide $${capital} of liquidity through ${name} on ${chain} and read its range and fee notes.`;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Supply $${capital} of USDC to ${name} on ${chain}, borrow and repay a small amount once, and check the health factor before leaving.`;
+  if (c.includes('dex')) return `Provide $${capital} of liquidity to ${name}'s main pool on ${chain} and read the fee and impermanent-loss notes.`;
   if (c.includes('yield')) return `Deposit $${capital} into a ${name} yield vault on ${chain} and check its strategy and fee.`;
   if (c.includes('restak') || c.includes('staking')) return `Stake $${capital} of the chain's staking asset through ${name} and keep the receipt token.`;
   if (c.includes('perpetual') || c.includes('derivative')) return `Deposit $${capital} of USDC as margin on ${name}, open one small hedge, use no leverage, and check the liquidation price first.`;
   if (c.includes('prediction')) return `Fund $${capital} on ${name} and place one market position.`;
-  if (c.includes('insurance')) return `Buy $${capital} of cover from ${name} on ${chain} and check the cover period and the claim terms.`;
+  if (c.includes('insurance')) return `Buy $${capital} of cover from ${name} on ${chain} and check the period and claim terms.`;
   if (c.includes('cedefi')) return `Open the CeFi-linked account ${name} describes, then deposit and withdraw a small amount once to test it.`;
   if (c.includes('payment')) return `Send a small payment of $${capital} through ${name} on ${chain} and confirm the recipient got it.`;
   if (c.includes('governance')) return `Take part in ${name}'s governance on ${chain} and cast one vote.`;
-  if (c.includes('stable')) return `Mint or deposit $${capital} of the stable asset through ${name} on ${chain} and check the peg first.`;
-  if (c.includes('farm')) return `Deposit $${capital} into a ${name} farm pool on ${chain} and check the reward terms first.`;
-  if (c.includes('bridge')) return `Bridge $${capital} of USDC to ${chain} through ${name} and use the bridged funds in its app once.`;
+  if (c.includes('stable')) return `Mint or deposit $${capital} of the stable asset through ${name} on ${chain} and check the peg.`;
+  if (c.includes('farm')) return `Deposit $${capital} into a ${name} farm pool on ${chain} and check the reward terms.`;
+  if (c.includes('bridge')) return `Bridge $${capital} of USDC to ${chain} through ${name} and use them in its app once.`;
   return `Deposit $${capital} of USDC into ${name} on ${chain} and keep the position open.`;
 }
 
@@ -742,28 +742,28 @@ function weeklyActionFor(p: SnapshotProtocol, chain: string): string {
     ? ` Alternate the weekly action between ${chain} and ${p.chains[1]}, so both chains show activity.`
     : '';
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral') || c.includes('uncollateralized')) {
-    return `Each week, check the health factor and the borrow rate; repay a small slice of the borrow and re-supply it, so the position stays active without raising the loan.${second}`;
+    return `Each week, check the health factor and the borrow rate; repay and re-supply a small slice, so the position stays active without raising the loan.${second}`;
   }
   if (c.includes('index')) {
-    return `Each week, check the index's composition; rebalance only what the protocol itself rebalanced.${second}`;
+    return `Each week, check the index's composition; rebalance only what it rebalanced.${second}`;
   }
   if (c.includes('dex') || c.includes('liquidity manager') || c.includes('leveraged farm')) {
-    return `Each week, check the pool's range and the fees earned; collect the fees once and re-add them to the same pool if the range still holds.${second}`;
+    return `Each week, check the pool's range and the fees earned; collect the fees once and re-add them if the range still holds.${second}`;
   }
   if (c.includes('curator') || c.includes('allocator') || c.includes('yield aggregator') || c.includes('yield') || c.includes('farm')) {
-    return `Each week, check the vault's strategy and fee; compound only what the vault itself shows as claimable, and leave the principal in place.${second}`;
+    return `Each week, check the vault's strategy and fee; compound only what the vault shows as claimable, and leave the principal in place.${second}`;
   }
   if (c.includes('rwa')) {
-    return `Each week, check the yield payout and the asset's backing note; leave the payout in the position unless the protocol's own page says to claim it.${second}`;
+    return `Each week, check the yield payout and the asset's backing note; leave the payout in the position unless the protocol's page says to claim it.${second}`;
   }
   if (c === 'chain') {
     return `Each week, use the chain's main app once — a swap, a vote or a small transfer — and keep enough of the native asset aside for gas.${second}`;
   }
   if (c.includes('basis') || c.includes('perpetual') || c.includes('derivative')) {
-    return `Each week, check the hedge's liquidation price and funding; close and reopen the small hedge only if the price moved close to it.${second}`;
+    return `Each week, check the hedge's liquidation price and funding; close and reopen it only if the price moved close to it.${second}`;
   }
   if (c.includes('restak') || c.includes('staking')) {
-    return `Each week, check the staking receipt's value and the validator set; restake only the rewards the protocol shows as claimable.${second}`;
+    return `Each week, check the staking receipt's value and the validator set; restake only claimable rewards.${second}`;
   }
   if (c.includes('governance')) {
     return `Each week, read the active proposals and vote on one; a vote counts as the week's qualifying action.${second}`;
@@ -775,37 +775,37 @@ function weeklyActionFor(p: SnapshotProtocol, chain: string): string {
     return `Each week, check the peg and the redemption terms first; mint or redeem a small amount only if the peg moved off its band.${second}`;
   }
   if (c.includes('prediction')) {
-    return `Each week, place one small market position and settle the previous week's one before opening the next.${second}`;
+    return `Each week, place one small market position and settle last week's before opening the next.${second}`;
   }
   if (c.includes('insurance')) {
-    return `Each week, check the cover's expiry and claim terms; add cover only when the current period is about to end.${second}`;
+    return `Each week, check the cover's expiry and claim terms; add cover only when it is about to end.${second}`;
   }
   if (c.includes('bridge')) {
     return `Each week, bridge a small amount of USDC to ${chain} through ${p.name} and use it in its app once.${second}`;
   }
   if (c.includes('cedefi')) {
-    return `Each week, check the CeFi-linked account's balance and withdraw a small amount once to confirm it still moves.${second}`;
+    return `Each week, check the CeFi-linked account's balance and withdraw a small amount once to confirm it moves.${second}`;
   }
-  return `Each week, make one qualifying action the protocol itself counts — a deposit, a borrow, a swap or a vote — and vary which one it is from week to week.${second}`;
+  return `Each week, make one qualifying action the protocol counts — a deposit, a borrow, a swap or a vote — and vary it week to week.${second}`;
 }
 
 /** What to watch while holding, from the protocol's category: the exit condition for its own position type. */
 function holdCheckFor(p: SnapshotProtocol): string {
   const c = (p.category ?? '').toLowerCase();
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral') || c.includes('uncollateralized')) {
-    return `If the health factor falls below the level the protocol's own page calls safe, repay part of the borrow before the hold ends; otherwise leave the position alone.`;
+    return `If the health factor falls below the level the protocol's page calls safe, repay part of the borrow before the hold ends; otherwise leave it alone.`;
   }
   if (c.includes('index')) {
-    return `If the index's composition changes, follow the protocol's own rebalance instead of holding the old mix.`;
+    return `If the index's composition changes, follow its rebalance instead of holding the old mix.`;
   }
   if (c.includes('dex') || c.includes('liquidity manager') || c.includes('leveraged farm')) {
     return `If the price leaves the pool's range, withdraw and re-enter at the new range instead of holding a dead position.`;
   }
   if (c.includes('curator') || c.includes('allocator') || c.includes('yield aggregator') || c.includes('yield') || c.includes('farm')) {
-    return `If the curator changes the allocation or raises the fee, compare the new terms with the first month's before deciding to stay.`;
+    return `If the curator changes the allocation or raises the fee, compare the new terms with the first month's before deciding.`;
   }
   if (c.includes('rwa')) {
-    return `If a yield payout is missed or the backing note changes, pause and re-read the protocol's own terms before extending the hold.`;
+    return `If a yield payout is missed or the backing note changes, pause and re-read its terms before extending the hold.`;
   }
   if (c === 'chain') {
     return `If the chain's gas spikes for a whole week, skip that week's action rather than paying the spike; the hold still counts.`;
@@ -814,9 +814,9 @@ function holdCheckFor(p: SnapshotProtocol): string {
     return `If the hedge's liquidation price comes within 10% of the market price, close the hedge and wait; do not add margin to chase it.`;
   }
   if (c.includes('restak') || c.includes('staking')) {
-    return `If the validator set changes or the receipt token slips, unstake the receipt and re-stake through a different validator the protocol lists.`;
+    return `If the validator set changes or the receipt token slips, unstake the receipt and re-stake through a different validator it lists.`;
   }
-  return `If the protocol's TVL falls by more than a third during the hold, re-read its own page before adding anything more.`;
+  return `If the protocol's TVL falls by more than a third during the hold, re-read its page before adding more.`;
 }
 
 /** Where to look for a points programme, and how often to re-check, from the category and age. */
@@ -832,26 +832,27 @@ function pointsNoteFor(p: SnapshotProtocol, age: number | null): string {
     : age !== null && age >= 365
       ? `Check once, then again only if the protocol announces a change.`
       : `Check once during the hold and once before it ends.`;
-  return `For a ${p.category ?? 'pre-token'} protocol, look first at ${surface}. ${cadence}`;
+  const chain = chainOf(p);
+  return `For a ${p.category ?? 'pre-token'} protocol with $${Math.round(p.tvl_usd).toLocaleString('en-US')} TVL on ${chain}, look first at ${surface}. ${cadence}${age !== null ? ` No token in ${age} days.` : ''}`;
 }
 
 /** What the farm log records beyond the wallet and hashes, from the position type and chains. */
 function logNoteFor(p: SnapshotProtocol, chain: string): string {
   const c = (p.category ?? '').toLowerCase();
   if (p.chains.length >= 2) {
-    return `Log each chain separately, with the wallet, the dates and every transaction hash per chain, so a position on ${p.chains[1]} can be unwound without touching ${chain}.`;
+    return `Log each chain separately, with the wallet, dates and every transaction hash per chain, so a position on ${p.chains[1]} can be unwound without touching ${chain}.`;
   }
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral') || c.includes('uncollateralized')) {
     return `Log the health factor at entry and each week, with every transaction hash, so a borrow can be repaid before it is liquidated.`;
   }
   if (c.includes('index')) {
-    return `Log the index's composition at entry and each week, with every transaction hash.`;
+    return `Log the composition at entry and each week, with every transaction hash.`;
   }
   if (c.includes('dex') || c.includes('liquidity manager') || c.includes('leveraged farm')) {
     return `Log the pool, the range and the fees collected each week, with every transaction hash.`;
   }
   if (c.includes('curator') || c.includes('allocator') || c.includes('yield aggregator') || c.includes('yield') || c.includes('farm')) {
-    return `Log the vault, the allocation at entry and every transaction hash, so a withdrawal follows the log instead of memory.`;
+    return `Log the vault, the allocation at entry and every transaction hash, so a withdrawal follows the log, not memory.`;
   }
   if (c.includes('basis') || c.includes('perpetual') || c.includes('derivative')) {
     return `Log the entry price, the liquidation price and every transaction hash, so the hedge can be closed at the logged price.`;
@@ -859,7 +860,7 @@ function logNoteFor(p: SnapshotProtocol, chain: string): string {
   if (c.includes('restak') || c.includes('staking')) {
     return `Log the receipt token, the validator and every transaction hash.`;
   }
-  return `Note the exit order in the same log — withdraw first, then close the wallet's approvals — so unwinding follows the log instead of memory.`;
+  return `Note the exit order in the same log — withdraw first, then close its approvals — so unwinding follows the log, not memory.`;
 }
 
 /**
@@ -890,32 +891,32 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const active = activeMinutesFor(setup, hold);
   return [
     {
-      text: `Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline. Keep at least 0.005 ETH in the wallet: Starknet required at least 0.005 ETH to qualify, and Arbitrum stripped points from wallets under 0.005 ETH that had touched at most one contract. Farm with this one wallet only: LayerZero flagged 803,093 addresses as sybil in 2024.`,
+      text: `Use a fresh wallet for farm funds only, and keep its seed phrase offline. Keep at least 0.005 ETH in the wallet: Starknet required that much, and Arbitrum stripped points from wallets under 0.005 ETH with at most one contract touched. Use this one wallet only: LayerZero flagged 803,093 addresses as sybil in 2024. TVL ${(p.change_7d === null || p.change_7d === undefined || !Number.isFinite(p.change_7d) ? 'n/a' : (p.change_7d > 0 ? '+' : '') + p.change_7d.toFixed(2) + '%')} in the last 7 days. First deposit: $${capital} on ${chain}.`,
       cost: gas.replace('per transaction', `for the first transaction on ${chain}`),
       time: '5 minutes',
     },
     {
       text: `${actionFor(p, capital, chain)} ${actionVariant(p, capital, chain, age)}`,
-      cost: `$${capital} of capital and ${gas}. ${gasTotalText(plan)}. Minimum viable capital (est.): $${capital + Math.ceil(plan.totalHi)} (capital plus gas high end)`,
+      cost: `$${capital} of capital and ${gas}. ${gasTotalText(plan)}. Minimum viable capital (est.): $${capital + Math.ceil(plan.totalHi)} (capital + gas high end)`,
       time: `${setup} minutes to set up`,
     },
     {
-      text: `${weeklyActionFor(p, chain)} Spread the work across at least three distinct months: Arbitrum paid more for activity in 2, 6 and 9 distinct months, and Starknet required at least 3 months.`,
+      text: `${weeklyActionFor(p, chain)} Spread the work across at least three distinct months: Arbitrum paid more for activity in 2, 6 and 9 months; Starknet required at least 3. Keep this up for ${plan.weeks} weeks on ${chain}${age !== null ? `: ${age} days in, every week still counts` : ''}.`,
       cost: weeklyGasText(p),
       time: '10 minutes a week',
     },
     {
-      text: `Hold the position for at least ${hold} days so the activity is counted in more than one snapshot window. ${holdCheckFor(p)} Leave the deposit in place: zkSync weighted rewards by time-weighted balance, so moving funds in and out counts for less than holding them.`,
+      text: `Hold at least ${hold} days so the activity counts in more than one snapshot. ${holdCheckFor(p)} Stop adding if TVL falls below $${Math.round(p.tvl_usd / 3).toLocaleString('en-US')}. Leave it in place: zkSync weighted rewards by time-weighted balance, so moving funds counts less.`,
       cost: `the $${capital} stays in the position`,
       time: `${hold} days`,
     },
     {
-      text: `Check the protocol's own points or rewards page to see whether it runs a programme; if it does, follow only the link that page publishes, and never pay a fee to claim. Points sometimes never convert: in 2026 StandX cancelled its token and Zeta withdrew its migration, so treat points as a hope, not a promise. ${pointsNoteFor(p, age)}`,
+      text: `Check the protocol's points or rewards page for a programme; if it runs one, follow only the link that page publishes, never pay a fee to claim. Points may never convert: in 2026 StandX cancelled its token and Zeta withdrew its migration, treat points as a hope, not a promise. ${pointsNoteFor(p, age)}`,
       cost: 'no fee to check, and never pay to claim',
       time: '10 minutes',
     },
     {
-      text: `Write the wallet, the dates and every transaction hash in a farm log so you can repeat the position or unwind it safely. ${logNoteFor(p, chain)} The whole plan takes about ${fmtDuration(active)} of active time across ${hold} days: ${setup} minutes to set up, ${plan.weeks} weekly checks of 10 minutes, 10 minutes to check for a programme, 5 to log.`,
+      text: `Write the wallet, dates, entry TVL ($${Math.round(p.tvl_usd).toLocaleString('en-US')}) and every transaction hash in a farm log to repeat or unwind it safely. ${logNoteFor(p, chain)} The whole plan takes about ${fmtDuration(active)} active across ${hold} days: ${setup} min setup, ${plan.weeks} weekly 10-min checks, 10 min programme check, 5 to log. ${plan.totalTxs} transactions, gas about $${fmtGas(plan.totalLo)}-$${fmtGas(plan.totalHi)} in total.`,
       cost: 'nothing but the log',
       time: '5 minutes',
     },
