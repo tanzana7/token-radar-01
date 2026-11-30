@@ -522,7 +522,7 @@
         el('td', { class: 'num ratio', text: fmtRatio(r) }),
         el('td', { class: 'num', text: (r.launch_odds * 100).toFixed(1) + '%' }),
         el('td', null, (function () { var vd = verdictFor(r); return el('div', { class: 'name' }, el('b', { class: vd.label === 'FARM' ? 'pos' : vd.label === 'SKIP' ? 'neg' : '', text: vd.label })); })()),
-        el('td', null, el('span', { class: 'status', text: 'no token' }))
+        el('td', null, el('span', { class: 'status', text: '–' }))
       );
       tbody.appendChild(tr);
     });

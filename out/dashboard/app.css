@@ -80,7 +80,7 @@ a { color: var(--accent); }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); overflow: hidden; }
 .sect { padding: var(--s4); display: grid; gap: var(--s2); }
 .table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.45; }
 th, td { padding: 2px var(--s2); border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
 th { color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; }
 th button { display: inline-flex; align-items: center; gap: var(--s1); border: 0; background: none; padding: 0; color: inherit; font: inherit; }
@@ -123,11 +123,12 @@ td .sub { font-size: 11px; }
 .vfield{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap}
 .vfield input[type=range]{width:80px;accent-color:var(--accent)}
 
-.model { margin-top: var(--s4); padding: var(--s5); display: grid; gap: var(--s3); }
-.model h2 { margin-bottom: var(--s1); }
-.formula { font-family: var(--font-num); font-size: 13px; line-height: 1.7; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--s3); overflow-wrap: anywhere; }
-.model table { font-size: 13px; }
-.model th, .model td { padding: var(--s2) var(--s3); }
+.model { margin-top: var(--s4); padding: var(--s3); display: grid; gap: var(--s2); }
+.model h2 { margin-bottom: 0; }
+.formula { font-family: var(--font-num); font-size: 13px; line-height: 1.7; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--s2); overflow-wrap: anywhere; }
+.model table { font-size: 12px; }
+.model th, .model td { padding: var(--s1) var(--s3); }
+.model .note { padding: var(--s1) var(--s3); }
 .note { border-left: 3px solid var(--amber); padding: var(--s2) var(--s3); background: var(--surface-soft); color: var(--muted); font-size: 13px; }
 .empty { padding: var(--s7) var(--s5); text-align: center; display: grid; gap: var(--s3); justify-items: center; }
 .empty p { color: var(--muted); }
